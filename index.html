@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOODRESCUE Banda Aceh — Multi-Role Portal</title>
+  <style>
+    :root {
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-solid: #ffffff;
+      --surface-alt: #f1f5f1;
+      --text: #142018;
+      --muted: #526358;
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --primary-light: #dcfce7;
+      --accent: #ea580c;
+      --accent-light: #ffedd5;
+      --danger: #b91c1c;
+      --danger-light: #fee2e2;
+      --admin: #1d4ed8;
+      --admin-light: #dbeafe;
+      --border: #cbd5ce;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      background: #0d1510;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* FULL SAVAGE FOOD PHOTOGRAPHY COLLAGE WALL */
+    .food-bg-wall {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+      background: #0b120d;
+      pointer-events: none;
+    }
+
+    .food-bg-wall div {
+      background-size: cover;
+      background-position: center;
+      filter: saturate(1.25) contrast(1.08);
+    }
+
+    .food-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at top center, rgba(16, 28, 20, 0.62), rgba(10, 16, 12, 0.84));
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+
+    /* LOGIN PORTAL */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 22px;
+      max-width: 520px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 900;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .role-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .role-option {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .role-option strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .role-option span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .role-option.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .role-option.active[data-role="merchant"] {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: #9a3412;
+    }
+
+    .role-option.active[data-role="superadmin"] {
+      border-color: var(--admin);
+      background: var(--admin-light);
+      color: #1e3a8a;
+    }
+
+    /* TOPBAR APP */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 24, 18, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .role-pill-header {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .role-buyer { background: var(--primary-light); color: var(--primary-dark); }
+    .role-merchant { background: var(--accent-light); color: #9a3412; }
+    .role-superadmin { background: var(--admin-light); color: #1e3a8a; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #dce6de;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 14px;
+      min-width: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background-color: #ffffff;
+      color: var(--text);
+      appearance: auto;
+      -webkit-appearance: menulist;
+      cursor: pointer;
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="password"] {
+      cursor: text;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-admin { background: var(--admin); color: #fff; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-light); color: var(--danger); }
+
+    .grid-listings {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .food-card {
+      background: var(--surface-solid);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+    }
+
+    .food-img-wrap {
+      position: relative;
+      height: 170px;
+      background: #1f2922;
+    }
+
+    .food-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .badge-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .badge-free { background: var(--primary); }
+    .badge-discount { background: var(--accent); }
+
+    .food-body { padding: 14px; flex: 1; }
+    .food-footer { padding: 0 14px 14px; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--surface-alt);
+    }
+
+    .pill.green { background: var(--primary-light); color: var(--primary-dark); }
+    .pill.warn { background: var(--accent-light); color: #9a3412; }
+    .pill.danger { background: var(--danger-light); color: var(--danger); }
+    .pill.blue { background: var(--admin-light); color: #1e3a8a; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .stat-num { font-size: 22px; font-weight: 800; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .claim-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 10, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111b14;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 640px) {
+      .food-bg-wall {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(6, 1fr);
+      }
+      .role-selector {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- FULL SAVAGE FOOD PHOTOGRAPHY COLLAGE WALL -->
+  <div class="food-bg-wall" aria-hidden="true">
+    <div style="background-image:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=700&q=75')"></div>
+    <div style="background-image:url('https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=700&q=75')"></div>
+  </div>
+  <div class="food-bg-overlay" aria-hidden="true"></div>
+
+  <!-- SCREEN 0: SEPARATE ROLE LOGIN -->
+  <section id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-header">
+        <div class="brand-logo">FR</div>
+        <div>
+          <h1 style="font-size:21px; line-height:1.15;">FOODRESCUE Banda Aceh</h1>
+          <p style="font-size:13px; color:var(--muted);">Selamatkan Makanan Berlebih • Bayar Cash / QRIS di Tempat</p>
+        </div>
+      </div>
+
+      <p style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--muted); margin-bottom:8px;">
+        1. Pilih Peran Login
+      </p>
+      <div class="role-selector">
+        <div class="role-option active" data-role="buyer" onclick="selectLoginRole('buyer')">
+          <strong>Pembeli</strong>
+          <span>Lihat & Klaim Makanan</span>
+        </div>
+        <div class="role-option" data-role="merchant" onclick="selectLoginRole('merchant')">
+          <strong>Merchant</strong>
+          <span>Input Makanan & Kasir</span>
+        </div>
+        <div class="role-option" data-role="superadmin" onclick="selectLoginRole('superadmin')">
+          <strong>SuperAdmin</strong>
+          <span>POV Semua Transaksi</span>
+        </div>
+      </div>
+
+      <div id="loginFormFields"></div>
+
+      <button class="btn btn-primary btn-block" id="loginSubmitBtn" onclick="performLogin()">
+        Masuk ke Aplikasi
+      </button>
+    </div>
+  </section>
+
+  <!-- APP SHELL AFTER LOGIN -->
+  <div id="appShell" style="display:none;">
+    <header>
+      <div class="header-inner">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="brand-logo" style="width:36px; height:36px; font-size:14px;">FR</div>
+          <div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="font-size:16px;">FOODRESCUE</strong>
+              <span id="headerRoleBadge" class="role-pill-header role-buyer">PEMBELI</span>
+            </div>
+            <div id="headerUserSubtitle" style="font-size:12px; color:#cbd5ce;">Banda Aceh</div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <nav class="nav-tabs" id="roleNavTabs"></nav>
+          <button class="btn btn-sm btn-danger" onclick="logout()">Keluar / Ganti Akun</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="mainAppContainer"></main>
+  </div>
+
+  <!-- MODAL KLAIM -->
+  <div class="modal-backdrop" id="claimModalBackdrop">
+    <div class="modal" id="claimModalContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      now: Date.now(),
+      session: null,
+      selectedLoginRole: "buyer",
+      activeTab: "",
+      adminPovMode: "ALL",
+      adminPovMerchantId: "ALL",
+      adminPovBuyerId: "ALL",
+
+      buyers: [
+        {
+          id: "u1",
+          name: "Rizky Pratama",
+          wa: "0812-6900-1122",
+          noShowCount: 0,
+          consecutiveCompleted: 0,
+          freeBlockedUntil: null,
+          suspendedUntil: null
+        },
+        {
+          id: "u2",
+          name: "Cut Nabila",
+          wa: "0852-7711-8899",
+          noShowCount: 1,
+          consecutiveCompleted: 1,
+          freeBlockedUntil: null,
+          suspendedUntil: null
+        }
+      ],
+
+      merchants: [
+        {
+          id: "m1",
+          name: "Warung Mak Lampoh",
+          ownerName: "Bang Hendra",
+          district: "Kuta Alam",
+          address: "Jl. Panglima Polem No. 24, Peunayong, Banda Aceh",
+          isVerified: true,
+          isOpen: true
+        },
+        {
+          id: "m2",
+          name: "Roti Gampong Bakery",
+          ownerName: "Kak Nadia",
+          district: "Baiturrahman",
+          address: "Jl. Tgk. Daud Beureueh No. 88, Banda Aceh",
+          isVerified: true,
+          isOpen: true
+        },
+        {
+          id: "m3",
+          name: "Dapur Lamnyong",
+          ownerName: "Pak Tarmizi",
+          district: "Banda Raya",
+          address: "Jl. Soekarno-Hatta, Banda Raya, Banda Aceh",
+          isVerified: true,
+          isOpen: true
+        }
+      ],
+
+      listings: [
+        {
+          id: "l1",
+          merchantId: "m1",
+          title: "Paket Nasi Ayam Tangkap + Sambal",
+          photo: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=75",
+          originalPrice: 22000,
+          rescuePrice: 10000,
+          availableStock: 5,
+          packaging: "Termasuk kotak makan",
+          paymentMethod: "Cash / QRIS di Kasir",
+          endOffsetMin: 90
+        },
+        {
+          id: "l2",
+          merchantId: "m2",
+          title: "Box Roti Manis & Pisang Cokelat (3 pcs)",
+          photo: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=75",
+          originalPrice: 24000,
+          rescuePrice: 0,
+          availableStock: 4,
+          packaging: "Bawa kantong/wadah sendiri",
+          paymentMethod: "GRATIS (Maks 1/klaim, 2/hari)",
+          endOffsetMin: 75
+        },
+        {
+          id: "l3",
+          merchantId: "m3",
+          title: "Nasi Gurih + Telur Balado",
+          photo: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=75",
+          originalPrice: 16000,
+          rescuePrice: 8000,
+          availableStock: 6,
+          packaging: "Termasuk bungkus kertas",
+          paymentMethod: "Cash di Kasir",
+          endOffsetMin: 110
+        }
+      ],
+
+      reservations: [
+        {
+          id: "r_seed_1",
+          listingId: "l2",
+          merchantId: "m2",
+          buyerId: "u2",
+          claimCode: "FR-3104",
+          qty: 1,
+          isFree: true,
+          totalPrice: 0,
+          status: "COMPLETED",
+          claimedAt: Date.now() - 3600000,
+          pickupDeadline: Date.now() - 1800000
+        }
+      ]
+    };
+
+    function formatRp(num) {
+      return "Rp" + Number(num).toLocaleString("id-ID");
+    }
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return "00:00";
+      const secTotal = Math.floor(ms / 1000);
+      const m = Math.floor(secTotal / 60);
+      const s = secTotal % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function isUserTypingInForm() {
+      const active = document.activeElement;
+      if (!active) return false;
+      const tag = active.tagName.toLowerCase();
+      return (tag === "input" || tag === "select" || tag === "textarea") &&
+             document.getElementById("mainAppContainer").contains(active);
+    }
+
+    /* ---------------- LOGIN LOGIC ---------------- */
+    function selectLoginRole(role) {
+      state.selectedLoginRole = role;
+      document.querySelectorAll(".role-option").forEach(el => {
+        el.classList.toggle("active", el.dataset.role === role);
+      });
+
+      const fields = document.getElementById("loginFormFields");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+
+      if (role === "buyer") {
+        submitBtn.className = "btn btn-primary btn-block";
+        submitBtn.textContent = "Masuk sebagai Pembeli";
+        fields.innerHTML = `
+          <div class="field">
+            <label for="loginBuyerSelect">Pilih Akun Demo Pembeli</label>
+            <select id="loginBuyerSelect">
+              ${state.buyers.map(b => `<option value="${b.id}">${b.name} (${b.wa})</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label for="loginBuyerPin">PIN / Kode OTP WA (Demo)</label>
+            <input id="loginBuyerPin" type="password" value="123456" />
+          </div>
+        `;
+      } else if (role === "merchant") {
+        submitBtn.className = "btn btn-accent btn-block";
+        submitBtn.textContent = "Masuk sebagai Merchant";
+        fields.innerHTML = `
+          <div class="field">
+            <label for="loginMerchantSelect">Pilih Outlet Merchant Banda Aceh</label>
+            <select id="loginMerchantSelect">
+              ${state.merchants.map(m => `<option value="${m.id}">${m.name} — ${m.district} (${m.ownerName})</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label for="loginMerchantPin">Password / PIN Outlet (Demo)</label>
+            <input id="loginMerchantPin" type="password" value="merchant123" />
+          </div>
+        `;
+      } else {
+        submitBtn.className = "btn btn-admin btn-block";
+        submitBtn.textContent = "Masuk sebagai SuperAdmin";
+        fields.innerHTML = `
+          <div class="field">
+            <label for="loginAdminUser">Username SuperAdmin</label>
+            <input id="loginAdminUser" type="text" value="superadmin_bandaaceh" />
+          </div>
+          <div class="field">
+            <label for="loginAdminPass">Password SuperAdmin (Demo)</label>
+            <input id="loginAdminPass" type="password" value="admin123" />
+          </div>
+        `;
+      }
+    }
+
+    function performLogin() {
+      const role = state.selectedLoginRole;
+      if (role === "buyer") {
+        const buyerId = document.getElementById("loginBuyerSelect").value;
+        const buyer = state.buyers.find(b => b.id === buyerId);
+        state.session = { role: "buyer", buyerId: buyer.id, name: buyer.name };
+        state.activeTab = "buyer_catalog";
+      } else if (role === "merchant") {
+        const merchantId = document.getElementById("loginMerchantSelect").value;
+        const merchant = state.merchants.find(m => m.id === merchantId);
+        state.session = { role: "merchant", merchantId: merchant.id, name: merchant.name };
+        state.activeTab = "merchant_add";
+      } else {
+        state.session = { role: "superadmin", name: "SuperAdmin Banda Aceh" };
+        state.activeTab = "admin_transactions";
+      }
+
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      setupHeaderForRole();
+      renderApp(true);
+    }
+
+    function logout() {
+      state.session = null;
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+    }
+
+    function setupHeaderForRole() {
+      const badge = document.getElementById("headerRoleBadge");
+      const sub = document.getElementById("headerUserSubtitle");
+      const tabs = document.getElementById("roleNavTabs");
+      const role = state.session.role;
+
+      if (role === "buyer") {
+        badge.className = "role-pill-header role-buyer";
+        badge.textContent = "LOGIN PEMBELI";
+        sub.textContent = `${state.session.name} • Banda Aceh`;
+        tabs.innerHTML = `
+          <button class="nav-btn active" data-tab="buyer_catalog" onclick="switchTab('buyer_catalog')">Katalog Makanan</button>
+          <button class="nav-btn" data-tab="buyer_tickets" onclick="switchTab('buyer_tickets')">Tiket Saya</button>
+        `;
+      } else if (role === "merchant") {
+        badge.className = "role-pill-header role-merchant";
+        badge.textContent = "LOGIN MERCHANT";
+        sub.textContent = `${state.session.name} • Kelola Makanan & Kasir`;
+        tabs.innerHTML = `
+          <button class="nav-btn active" data-tab="merchant_add" onclick="switchTab('merchant_add')">+ Input Makanan</button>
+          <button class="nav-btn" data-tab="merchant_cashier" onclick="switchTab('merchant_cashier')">Kasir & Stok Outlet</button>
+        `;
+      } else {
+        badge.className = "role-pill-header role-superadmin";
+        badge.textContent = "LOGIN SUPERADMIN";
+        sub.textContent = `Monitoring Global POV Merchant & POV Pembeli`;
+        tabs.innerHTML = `
+          <button class="nav-btn active" data-tab="admin_transactions" onclick="switchTab('admin_transactions')">Semua Transaksi (Dual POV)</button>
+          <button class="nav-btn" data-tab="admin_entities" onclick="switchTab('admin_entities')">Data Merchant & Pembeli</button>
+        `;
+      }
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll("#roleNavTabs .nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      renderApp(true);
+    }
+
+    /* ---------------- AUTO-EXPIRE 30 MENIT ---------------- */
+    function updateLiveTimersOnly() {
+      document.querySelectorAll("[data-countdown-deadline]").forEach(el => {
+        const deadline = Number(el.dataset.countdownDeadline);
+        el.textContent = formatCountdown(deadline - state.now);
+      });
+    }
+
+    function tickAutoExpire() {
+      state.now += 1000;
+      let changed = false;
+      state.reservations.forEach(r => {
+        if (r.status === "PENDING_PICKUP" && state.now >= r.pickupDeadline) {
+          r.status = "EXPIRED";
+          const listing = state.listings.find(l => l.id === r.listingId);
+          if (listing) listing.availableStock += r.qty;
+          changed = true;
+        }
+      });
+      if (changed) {
+        showToast("Batas waktu 30 menit habis: reservasi EXPIRED & stok dikembalikan.");
+      }
+      if (!state.session) return;
+      if (!changed && isUserTypingInForm()) {
+        updateLiveTimersOnly();
+        return;
+      }
+      renderApp(false);
+    }
+
+    function simulateExpireTicket(resId) {
+      const r = state.reservations.find(item => item.id === resId);
+      if (!r || r.status !== "PENDING_PICKUP") return;
+      r.pickupDeadline = state.now - 1000;
+      r.status = "EXPIRED";
+      const listing = state.listings.find(l => l.id === r.listingId);
+      if (listing) listing.availableStock += r.qty;
+      showToast(`Simulasi: Tiket ${r.claimCode} melewati 30 menit -> EXPIRED & stok kembali.`);
+      renderApp(true);
+    }
+
+    /* ---------------- BUYER ACTIONS ---------------- */
+    function getBuyerQuota(buyerId) {
+      const todayStr = new Date(state.now).toDateString();
+      const todayRes = state.reservations.filter(
+        r => r.buyerId === buyerId &&
+             new Date(r.claimedAt).toDateString() === todayStr &&
+             ["PENDING_PICKUP", "COMPLETED", "NO_SHOW"].includes(r.status)
+      );
+      return {
+        freeUsed: todayRes.filter(r => r.isFree).reduce((s, r) => s + r.qty, 0),
+        paidUsed: todayRes.filter(r => !r.isFree).reduce((s, r) => s + r.qty, 0),
+        activeCount: state.reservations.filter(r => r.buyerId === buyerId && r.status === "PENDING_PICKUP").length
+      };
+    }
+
+    function openClaimModal(listingId) {
+      const listing = state.listings.find(l => l.id === listingId);
+      const merchant = state.merchants.find(m => m.id === listing.merchantId);
+      const isFree = listing.rescuePrice === 0;
+      const maxPerTx = isFree ? 1 : 3;
+      const maxQty = Math.min(maxPerTx, listing.availableStock);
+      const holdMin = Math.max(1, Math.min(30, listing.endOffsetMin));
+
+      document.getElementById("claimModalContent").innerHTML = `
+        <h2 style="font-size:18px; margin-bottom:6px;">${listing.title}</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+          ${merchant.name} • ${merchant.district}, Banda Aceh
+        </p>
+        <p style="font-size:13px; margin-bottom:6px;"><strong>Alamat:</strong> ${merchant.address}</p>
+        <p style="font-size:13px; margin-bottom:6px;"><strong>Pembayaran:</strong> ${listing.paymentMethod}</p>
+        <p style="font-size:13px; margin-bottom:6px;"><strong>Kemasan:</strong> ${listing.packaging}</p>
+        <p style="font-size:13px; margin-bottom:12px;">
+          <strong>Hold Stok:</strong> Berlaku <strong>${holdMin} menit</strong> setelah klaim (penalti jika No-Show).
+        </p>
+        <div class="field">
+          <label for="claimQty">Jumlah Porsi (Tersisa ${listing.availableStock})</label>
+          <select id="claimQty">
+            ${Array.from({ length: Math.max(1, maxQty) }, (_, i) => i + 1)
+              .map(n => `<option value="${n}">${n} porsi</option>`)
+              .join("")}
+          </select>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="btn btn-secondary btn-block" onclick="closeClaimModal()">Batal</button>
+          <button class="btn btn-primary btn-block" onclick="submitClaim('${listing.id}')">Klaim (30 Menit)</button>
+        </div>
+      `;
+      document.getElementById("claimModalBackdrop").classList.add("open");
+    }
+
+    function closeClaimModal() {
+      document.getElementById("claimModalBackdrop").classList.remove("open");
+    }
+
+    function submitClaim(listingId) {
+      const buyer = state.buyers.find(b => b.id === state.session.buyerId);
+      const listing = state.listings.find(l => l.id === listingId);
+      const qty = Number(document.getElementById("claimQty").value || 1);
+      const isFree = listing.rescuePrice === 0;
+      const quota = getBuyerQuota(buyer.id);
+
+      if (buyer.suspendedUntil && state.now < buyer.suspendedUntil) {
+        showToast("Akun disuspend sementara (14 hari) karena 3x No-Show.");
+        return;
+      }
+      if (isFree && buyer.freeBlockedUntil && state.now < buyer.freeBlockedUntil) {
+        showToast("Klaim gratis diblokir 7 hari karena 2x No-Show.");
+        return;
+      }
+      if (quota.activeCount >= 2) {
+        showToast("Maksimal 2 tiket aktif bersamaan.");
+        return;
+      }
+      if (listing.availableStock < qty) {
+        showToast("Stok tidak mencukupi.");
+        return;
+      }
+      if (isFree && (qty > 1 || quota.freeUsed + qty > 2)) {
+        showToast("Kuota gratis harian habis (maks 1/klaim, 2/hari).");
+        return;
+      }
+      if (!isFree && (qty > 3 || quota.paidUsed + qty > 5)) {
+        showToast("Kuota diskon harian habis (maks 3/klaim, 5/hari).");
+        return;
+      }
+
+      listing.availableStock -= qty;
+      const holdMs = Math.min(30 * 60 * 1000, listing.endOffsetMin * 60 * 1000);
+      const code = "FR-" + Math.floor(1000 + Math.random() * 9000);
+
+      state.reservations.unshift({
+        id: "r_" + Date.now(),
+        listingId: listing.id,
+        merchantId: listing.merchantId,
+        buyerId: buyer.id,
+        claimCode: code,
+        qty,
+        isFree,
+        totalPrice: listing.rescuePrice * qty,
+        status: "PENDING_PICKUP",
+        claimedAt: state.now,
+        pickupDeadline: state.now + holdMs
+      });
+
+      closeClaimModal();
+      showToast(`Berhasil! Tiket ${code} aktif selama ${Math.round(holdMs / 60000)} menit.`);
+      switchTab("buyer_tickets");
+    }
+
+    /* ---------------- MERCHANT ACTIONS ---------------- */
+    function addMerchantFood(event) {
+      event.preventDefault();
+      const merchantId = state.session.merchantId;
+      const title = document.getElementById("newFoodTitle").value.trim();
+      const originalPrice = Number(document.getElementById("newFoodOrigPrice").value || 0);
+      const rescuePrice = Number(document.getElementById("newFoodRescuePrice").value || 0);
+      const stock = Number(document.getElementById("newFoodStock").value || 1);
+      const endOffsetMin = Number(document.getElementById("newFoodDuration").value || 60);
+      const packaging = document.getElementById("newFoodPackaging").value.trim() || "Termasuk kemasan standar";
+      const paymentMethod = document.getElementById("newFoodPayment").value;
+      const photo = document.getElementById("newFoodPhoto").value;
+
+      if (!title || stock <= 0) {
+        showToast("Nama makanan dan jumlah stok wajib diisi.");
+        return;
+      }
+
+      if (rescuePrice > 0 && originalPrice > 0 && rescuePrice > originalPrice * 0.7) {
+        showToast("Harga rescue berbayar harus diskon minimal 30% dari harga normal.");
+        return;
+      }
+
+      state.listings.unshift({
+        id: "l_" + Date.now(),
+        merchantId,
+        title,
+        photo,
+        originalPrice,
+        rescuePrice,
+        availableStock: stock,
+        packaging,
+        paymentMethod: rescuePrice === 0 ? "GRATIS (Kuota maks 1/klaim, 2/hari)" : paymentMethod,
+        endOffsetMin
+      });
+
+      showToast(`Menu "${title}" berhasil dipublikasikan ke katalog pembeli!`);
+      switchTab("merchant_cashier");
+    }
+
+    function completeReservation(resId) {
+      const r = state.reservations.find(item => item.id === resId);
+      if (!r) return;
+      if (r.status === "EXPIRED") {
+        const listing = state.listings.find(l => l.id === r.listingId);
+        if (listing && listing.availableStock >= r.qty) listing.availableStock -= r.qty;
+      }
+      r.status = "COMPLETED";
+      const buyer = state.buyers.find(b => b.id === r.buyerId);
+      if (buyer) {
+        buyer.consecutiveCompleted += 1;
+        if (buyer.consecutiveCompleted >= 3 && buyer.noShowCount > 0) {
+          buyer.noShowCount -= 1;
+          buyer.consecutiveCompleted = 0;
+        }
+      }
+      showToast(`Tiket ${r.claimCode} dikonfirmasi DIAMBIL.`);
+      renderApp(true);
+    }
+
+    function markNoShow(resId) {
+      const r = state.reservations.find(item => item.id === resId);
+      if (!r) return;
+      if (r.status === "PENDING_PICKUP") {
+        const listing = state.listings.find(l => l.id === r.listingId);
+        if (listing) listing.availableStock += r.qty;
+      }
+      r.status = "NO_SHOW";
+      const buyer = state.buyers.find(b => b.id === r.buyerId);
+      if (buyer) {
+        buyer.noShowCount += 1;
+        buyer.consecutiveCompleted = 0;
+        if (buyer.noShowCount === 2) {
+          buyer.freeBlockedUntil = state.now + 7 * 24 * 3600 * 1000;
+        } else if (buyer.noShowCount >= 3) {
+          buyer.suspendedUntil = state.now + 14 * 24 * 3600 * 1000;
+        }
+      }
+      showToast(`No-Show dicatat untuk tiket ${r.claimCode}.`);
+      renderApp(true);
+    }
+
+    function adjustStock(listingId, delta) {
+      const l = state.listings.find(item => item.id === listingId);
+      if (!l || l.availableStock + delta < 0) return;
+      l.availableStock += delta;
+      renderApp(true);
+    }
+
+    function toggleMerchantOpen(merchantId) {
+      const m = state.merchants.find(item => item.id === merchantId);
+      if (!m) return;
+      m.isOpen = !m.isOpen;
+      showToast(`${m.name}: ${m.isOpen ? "BUKA" : "JEDA / TUTUP SEMENTARA"}`);
+      renderApp(true);
+    }
+
+    /* ---------------- RENDER VIEWS BY ROLE ---------------- */
+    function renderApp(force = false) {
+      if (!force && state.activeTab === "merchant_add" && document.getElementById("newFoodTitle")) {
+        updateLiveTimersOnly();
+        return;
+      }
+
+      const main = document.getElementById("mainAppContainer");
+      const role = state.session.role;
+
+      if (role === "buyer") {
+        if (state.activeTab === "buyer_catalog") renderBuyerCatalog(main);
+        else renderBuyerTickets(main);
+      } else if (role === "merchant") {
+        if (state.activeTab === "merchant_add") renderMerchantAddForm(main);
+        else renderMerchantCashier(main);
+      } else if (role === "superadmin") {
+        if (state.activeTab === "admin_transactions") renderAdminTransactions(main);
+        else renderAdminEntities(main);
+      }
+    }
+
+    function renderBuyerCatalog(container) {
+      const buyer = state.buyers.find(b => b.id === state.session.buyerId);
+      const quota = getBuyerQuota(buyer.id);
+
+      const cardsHtml = state.listings.map(item => {
+        const merchant = state.merchants.find(m => m.id === item.merchantId);
+        const isFree = item.rescuePrice === 0;
+        const pct = !isFree && item.originalPrice > 0
+          ? Math.round(((item.originalPrice - item.rescuePrice) / item.originalPrice) * 100)
+          : 0;
+        const disabled = item.availableStock <= 0 || !merchant.isOpen;
+
+        return `
+          <article class="food-card">
+            <div class="food-img-wrap">
+              <img src="${item.photo}" alt="${item.title}" />
+              <span class="badge-tag ${isFree ? "badge-free" : "badge-discount"}">
+                ${isFree ? "GRATIS" : `HEMAT ${pct}%`}
+              </span>
+            </div>
+            <div class="food-body">
+              <div style="font-size:12px; color:var(--muted); font-weight:700;">
+                ${merchant.name} • ${merchant.district}
+              </div>
+              <h3 style="font-size:16px; margin:4px 0 6px;">${item.title}</h3>
+              <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:8px;">
+                <strong style="font-size:17px; color:var(--primary-dark);">
+                  ${isFree ? "GRATIS (Rp0)" : formatRp(item.rescuePrice)}
+                </strong>
+                ${!isFree ? `<span style="font-size:13px; color:var(--muted); text-decoration:line-through;">${formatRp(item.originalPrice)}</span>` : ""}
+              </div>
+              <div style="font-size:12.5px; color:var(--muted); display:grid; gap:3px;">
+                <div><strong>Stok Tersisa:</strong> ${item.availableStock} porsi • <strong>Batas Ambil:</strong> ${item.endOffsetMin} mnt</div>
+                <div><strong>Bayar:</strong> ${item.paymentMethod}</div>
+                <div><strong>Kemasan:</strong> ${item.packaging}</div>
+              </div>
+            </div>
+            <div class="food-footer">
+              <button class="btn btn-primary btn-block" ${disabled ? "disabled" : ""} onclick="openClaimModal('${item.id}')">
+                ${!merchant.isOpen ? "Outlet Tutup Sementara" : item.availableStock <= 0 ? "Stok Habis" : "Klaim Makanan (Hold 30 mnt)"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="panel" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div><strong>Halo, ${buyer.name}</strong> • Kuota Harian Anda:</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="pill">Tiket Aktif: ${quota.activeCount}/2</span>
+            <span class="pill green">Gratis: ${quota.freeUsed}/2</span>
+            <span class="pill warn">Diskon: ${quota.paidUsed}/5</span>
+            <span class="pill ${buyer.noShowCount > 0 ? "danger" : ""}">No-Show: ${buyer.noShowCount}x</span>
+          </div>
+        </div>
+        <div class="grid-listings">${cardsHtml}</div>
+      `;
+    }
+
+    function renderBuyerTickets(container) {
+      const myTickets = state.reservations.filter(r => r.buyerId === state.session.buyerId);
+      if (!myTickets.length) {
+        container.innerHTML = `<div class="panel" style="text-align:center;">Belum ada tiket klaim. Silakan pilih makanan di tab <strong>Katalog Makanan</strong>.</div>`;
+        return;
+      }
+
+      container.innerHTML = myTickets.map(r => {
+        const listing = state.listings.find(l => l.id === r.listingId);
+        const merchant = state.merchants.find(m => m.id === r.merchantId);
+        const remMs = r.pickupDeadline - state.now;
+        const isPending = r.status === "PENDING_PICKUP";
+
+        return `
+          <div class="panel">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px dashed var(--border); padding-bottom:10px; margin-bottom:10px;">
+              <div>
+                <div style="font-size:11px; color:var(--muted); font-weight:700;">KODE TIKET KASIR</div>
+                <div class="claim-code">${r.claimCode}</div>
+              </div>
+              ${isPending
+                ? `<span class="pill warn" style="font-size:14px;">Sisa Waktu 30 mnt: <span data-countdown-deadline="${r.pickupDeadline}">${formatCountdown(remMs)}</span></span>`
+                : `<span class="pill ${r.status === "COMPLETED" ? "green" : "danger"}">${r.status}</span>`}
+            </div>
+            <p><strong>${listing ? listing.title : "Menu"}</strong> (${r.qty} porsi) — ${merchant ? merchant.name : ""}</p>
+            <p style="font-size:13px; color:var(--muted); margin:4px 0 10px;">
+              Alamat: ${merchant ? merchant.address : ""} • Bayar di tempat: <strong>${r.isFree ? "GRATIS" : formatRp(r.totalPrice)}</strong>
+            </p>
+            ${isPending ? `<button class="btn btn-sm btn-danger" onclick="simulateExpireTicket('${r.id}')">Simulasi Lewat 30 Menit (Expired)</button>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMerchantAddForm(container) {
+      const merchant = state.merchants.find(m => m.id === state.session.merchantId);
+      container.innerHTML = `
+        <div class="panel">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:18px;">Input Makanan Berlebih — ${merchant.name}</h2>
+              <p style="font-size:13px; color:var(--muted);">Makanan yang diunggah langsung tampil di katalog pembeli Banda Aceh.</p>
+            </div>
+            <button class="btn btn-sm ${merchant.isOpen ? "btn-primary" : "btn-danger"}" onclick="toggleMerchantOpen('${merchant.id}')">
+              Outlet: ${merchant.isOpen ? "BUKA" : "TUTUP / JEDA"}
+            </button>
+          </div>
+
+          <form id="merchantFoodForm" onsubmit="addMerchantFood(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label for="newFoodTitle">Nama Makanan / Paket *</label>
+                <input id="newFoodTitle" type="text" placeholder="Ketik nama makanan di sini..." autocomplete="off" required />
+              </div>
+              <div class="field">
+                <label for="newFoodStock">Jumlah Stok (Porsi / Box) *</label>
+                <input id="newFoodStock" type="number" min="1" max="100" value="5" required />
+              </div>
+              <div class="field">
+                <label for="newFoodOrigPrice">Harga Normal (Rp)</label>
+                <input id="newFoodOrigPrice" type="number" min="0" step="500" value="20000" required />
+              </div>
+              <div class="field">
+                <label for="newFoodRescuePrice">Harga Rescue (0 = GRATIS, atau min diskon 30%)</label>
+                <input id="newFoodRescuePrice" type="number" min="0" step="500" value="10000" required />
+              </div>
+              <div class="field">
+                <label for="newFoodDuration">Batas Jam Ambil (Menit dari sekarang)</label>
+                <select id="newFoodDuration">
+                  <option value="45">45 menit</option>
+                  <option value="60" selected>60 menit</option>
+                  <option value="90">90 menit</option>
+                  <option value="120">120 menit</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="newFoodPayment">Metode Bayar di Tempat</label>
+                <select id="newFoodPayment">
+                  <option value="Cash / QRIS di Kasir" selected>Cash / QRIS di Kasir</option>
+                  <option value="Cash di Kasir">Cash di Kasir</option>
+                  <option value="QRIS Toko di Kasir">QRIS Toko di Kasir</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="newFoodPackaging">Keterangan Kemasan</label>
+                <input id="newFoodPackaging" type="text" value="Termasuk box makan" />
+              </div>
+              <div class="field">
+                <label for="newFoodPhoto">Pilih Foto Makanan (Preset Visual)</label>
+                <select id="newFoodPhoto">
+                  <option value="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=75" selected>Ayam / Daging Panggang</option>
+                  <option value="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=75">Paket Nasi Lauk</option>
+                  <option value="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=800&q=75">Roti & Bakery</option>
+                  <option value="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=75">Pizza / Kudapan</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-accent">Publikasikan Makanan Sekarang</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function renderMerchantCashier(container) {
+      const merchantId = state.session.merchantId;
+      const merchant = state.merchants.find(m => m.id === merchantId);
+      const myListings = state.listings.filter(l => l.merchantId === merchantId);
+      const myReservations = state.reservations.filter(r => r.merchantId === merchantId);
+
+      container.innerHTML = `
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 style="font-size:18px;">Kasir & Reservasi Masuk — ${merchant.name}</h2>
+              <p style="font-size:13px; color:var(--muted);">Konfirmasi kode tiket pembeli saat serah-terima & bayar di tempat.</p>
+            </div>
+            <button class="btn btn-sm ${merchant.isOpen ? "btn-primary" : "btn-danger"}" onclick="toggleMerchantOpen('${merchant.id}')">
+              Outlet: ${merchant.isOpen ? "BUKA" : "TUTUP / JEDA"}
+            </button>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Pembeli</th>
+                  <th>Menu & Qty</th>
+                  <th>Bayar di Kasir</th>
+                  <th>Sisa Waktu</th>
+                  <th>Aksi Kasir</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${myReservations.length ? myReservations.map(r => {
+                  const buyer = state.buyers.find(b => b.id === r.buyerId);
+                  const listing = state.listings.find(l => l.id === r.listingId);
+                  const canAct = r.status === "PENDING_PICKUP" || r.status === "EXPIRED";
+                  return `
+                    <tr>
+                      <td><strong>${r.claimCode}</strong><br><span class="pill">${r.status}</span></td>
+                      <td>${buyer ? buyer.name : "-"}</td>
+                      <td>${listing ? listing.title : "-"} (${r.qty}x)</td>
+                      <td>${r.isFree ? "GRATIS" : formatRp(r.totalPrice)}</td>
+                      <td>${r.status === "PENDING_PICKUP" ? `<span data-countdown-deadline="${r.pickupDeadline}">${formatCountdown(r.pickupDeadline - state.now)}</span>` : "-"}</td>
+                      <td style="display:flex; gap:6px;">
+                        <button class="btn btn-sm btn-primary" ${!canAct ? "disabled" : ""} onclick="completeReservation('${r.id}')">Diambil</button>
+                        <button class="btn btn-sm btn-danger" ${!canAct ? "disabled" : ""} onclick="markNoShow('${r.id}')">No-Show</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("") : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Belum ada pesanan untuk outlet ini.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:16px; margin-bottom:8px;">Daftar Menu & Update Cepat Stok Outlet</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Menu</th><th>Harga Rescue</th><th>Sisa Stok</th><th>Ubah Stok</th></tr>
+              </thead>
+              <tbody>
+                ${myListings.map(l => `
+                  <tr>
+                    <td><strong>${l.title}</strong></td>
+                    <td>${l.rescuePrice === 0 ? "GRATIS" : formatRp(l.rescuePrice)}</td>
+                    <td><strong>${l.availableStock}</strong> porsi</td>
+                    <td style="display:flex; gap:6px;">
+                      <button class="btn btn-sm btn-secondary" onclick="adjustStock('${l.id}', -1)">-1</button>
+                      <button class="btn btn-sm btn-secondary" onclick="adjustStock('${l.id}', 1)">+1</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setAdminPov(mode) {
+      state.adminPovMode = mode;
+      renderApp(true);
+    }
+
+    function renderAdminTransactions(container) {
+      let filtered = [...state.reservations];
+      if (state.adminPovMode === "MERCHANT" && state.adminPovMerchantId !== "ALL") {
+        filtered = filtered.filter(r => r.merchantId === state.adminPovMerchantId);
+      }
+      if (state.adminPovMode === "BUYER" && state.adminPovBuyerId !== "ALL") {
+        filtered = filtered.filter(r => r.buyerId === state.adminPovBuyerId);
+      }
+
+      const totalCompleted = state.reservations.filter(r => r.status === "COMPLETED").reduce((s, r) => s + r.qty, 0);
+      const totalPending = state.reservations.filter(r => r.status === "PENDING_PICKUP").length;
+      const totalNoShow = state.reservations.filter(r => r.status === "NO_SHOW").length;
+
+      container.innerHTML = `
+        <div class="panel">
+          <h2 style="font-size:18px; margin-bottom:4px;">SuperAdmin — Audit Transaksi Lintas POV (Banda Aceh)</h2>
+          <p style="font-size:13px; color:var(--muted);">Pantau seluruh klaim dari sudut pandang global, per Merchant, atau per Pembeli.</p>
+
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-num">${state.reservations.length}</div><div class="stat-label">Total Transaksi</div></div>
+            <div class="stat-box"><div class="stat-num">${totalCompleted}</div><div class="stat-label">Porsi Terselamatkan</div></div>
+            <div class="stat-box"><div class="stat-num">${totalPending}</div><div class="stat-label">Hold 30 Menit Aktif</div></div>
+            <div class="stat-box"><div class="stat-num">${totalNoShow}</div><div class="stat-label">Total No-Show</div></div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0;">
+            <button class="btn btn-sm ${state.adminPovMode === "ALL" ? "btn-admin" : "btn-secondary"}" onclick="setAdminPov('ALL')">Semua Transaksi</button>
+            <button class="btn btn-sm ${state.adminPovMode === "MERCHANT" ? "btn-accent" : "btn-secondary"}" onclick="setAdminPov('MERCHANT')">POV Merchant</button>
+            <button class="btn btn-sm ${state.adminPovMode === "BUYER" ? "btn-primary" : "btn-secondary"}" onclick="setAdminPov('BUYER')">POV Pembeli</button>
+
+            ${state.adminPovMode === "MERCHANT" ? `
+              <select style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:#fff; appearance:auto;" onchange="state.adminPovMerchantId=this.value; renderApp(true);">
+                <option value="ALL">Semua Merchant</option>
+                ${state.merchants.map(m => `<option value="${m.id}" ${state.adminPovMerchantId === m.id ? "selected" : ""}>${m.name}</option>`).join("")}
+              </select>
+            ` : ""}
+
+            ${state.adminPovMode === "BUYER" ? `
+              <select style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:#fff; appearance:auto;" onchange="state.adminPovBuyerId=this.value; renderApp(true);">
+                <option value="ALL">Semua Pembeli</option>
+                ${state.buyers.map(b => `<option value="${b.id}" ${state.adminPovBuyerId === b.id ? "selected" : ""}>${b.name}</option>`).join("")}
+              </select>
+            ` : ""}
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>POV Merchant (Outlet)</th>
+                  <th>POV Pembeli</th>
+                  <th>Menu & Porsi</th>
+                  <th>Nominal Bayar</th>
+                  <th>Status & Timer</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.length ? filtered.map(r => {
+                  const m = state.merchants.find(item => item.id === r.merchantId);
+                  const b = state.buyers.find(item => item.id === r.buyerId);
+                  const l = state.listings.find(item => item.id === r.listingId);
+                  return `
+                    <tr>
+                      <td><strong>${r.claimCode}</strong></td>
+                      <td><strong>${m ? m.name : "-"}</strong><br><span style="font-size:11px; color:var(--muted);">${m ? m.district : ""}</span></td>
+                      <td><strong>${b ? b.name : "-"}</strong><br><span style="font-size:11px; color:var(--muted);">${b ? b.wa : ""}</span></td>
+                      <td>${l ? l.title : "-"} (${r.qty}x)</td>
+                      <td>${r.isFree ? "GRATIS" : formatRp(r.totalPrice)}</td>
+                      <td>
+                        <span class="pill ${r.status === "COMPLETED" ? "green" : r.status === "NO_SHOW" ? "danger" : "blue"}">${r.status}</span>
+                        ${r.status === "PENDING_PICKUP" ? `<div style="font-size:11px; margin-top:2px;">Sisa: <span data-countdown-deadline="${r.pickupDeadline}">${formatCountdown(r.pickupDeadline - state.now)}</span></div>` : ""}
+                      </td>
+                    </tr>
+                  `;
+                }).join("") : `<tr><td colspan="6" style="text-align:center; color:var(--muted);">Belum ada data transaksi pada filter POV ini.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminEntities(container) {
+      container.innerHTML = `
+        <div class="panel">
+          <h3 style="font-size:16px; margin-bottom:8px;">Daftar Merchant Banda Aceh</h3>
+          <table>
+            <thead><tr><th>Outlet</th><th>Pemilik</th><th>Kecamatan</th><th>Status Outlet</th></tr></thead>
+            <tbody>
+              ${state.merchants.map(m => `
+                <tr>
+                  <td><strong>${m.name}</strong></td>
+                  <td>${m.ownerName}</td>
+                  <td>${m.district}</td>
+                  <td><span class="pill ${m.isOpen ? "green" : "danger"}">${m.isOpen ? "BUKA" : "TUTUP"}</span></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:16px; margin-bottom:8px;">Daftar Pembeli & Status Penalti No-Show</h3>
+          <table>
+            <thead><tr><th>Nama Pembeli</th><th>WhatsApp</th><th>No-Show</th><th>Status Akun</th></tr></thead>
+            <tbody>
+              ${state.buyers.map(b => `
+                <tr>
+                  <td><strong>${b.name}</strong></td>
+                  <td>${b.wa}</td>
+                  <td>${b.noShowCount}x</td>
+                  <td>
+                    <span class="pill ${b.noShowCount >= 3 ? "danger" : b.noShowCount === 2 ? "warn" : "green"}">
+                      ${b.noShowCount >= 3 ? "Suspend 14 Hari" : b.noShowCount === 2 ? "Gratis Diblokir 7 Hari" : "Aktif Normal"}
+                    </span>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    selectLoginRole("buyer");
+    setInterval(tickAutoExpire, 1000);
+  </script>
+</body>
+</html>
